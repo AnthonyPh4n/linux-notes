@@ -297,7 +297,42 @@ man echo    # display a line of text
 - **WSL2:** nếu `man ls` báo *"This system has been minimized..."* thì chạy `sudo unminimize`.
 - Cách tra nhanh hơn: `ls --help`, in thẳng ra terminal và không cần nhấn `q`.
 
-<!-- Bài tiếp theo: navigate trong man page -->
+## 03. Navigating man pages
+
+**Công dụng:** di chuyển và tìm kiếm trong một man page dài thay vì chỉ cuộn từng dòng.
+
+| Phím | Tác dụng |
+| --- | --- |
+| `↑` / `↓` | Lên / xuống **1 dòng** (giữ phím để cuộn liên tục) |
+| `Space` hoặc `f` | Xuống **1 trang** (**f**orward) |
+| `b` | Lên **1 trang** (**b**ack) |
+| `/pattern` + `Enter` | **Tìm** `pattern` từ vị trí hiện tại trở xuống, kết quả được highlight |
+| `h` | Mở help screen: danh sách tất cả phím tắt |
+| `q` | Thoát |
+
+- "1 trang" = lượng nội dung vừa khung cửa sổ. Cửa sổ terminal càng thấp thì mỗi trang càng ngắn.
+- Man page thực ra được hiển thị bằng program **`less`** (sẽ học sau), nên các phím tắt này là phím tắt của `less`.
+
+**Ví dụ: tìm option `-w` của `ncal`**
+
+```bash
+man ncal
+# gõ /-w rồi Enter → highlight: "-w  Print the number of the week below each week column."
+# nhấn q để thoát
+ncal -w     # hiện số thứ tự tuần trong năm bên dưới mỗi cột tuần
+```
+
+> **Main takeaway:** với man page dài, dùng **`Space`/`b`** để lật trang và **`/` để search** thay vì cuộn từng dòng. Đây chính là cách tự tìm hiểu một option lạ.
+
+💡 Phím tắt hữu ích thêm (cũng là của `less`):
+
+| Phím | Tác dụng |
+| --- | --- |
+| `n` / `N` | Đến kết quả search **tiếp theo** / **trước đó** |
+| `g` / `G` | Về **đầu** / **cuối** document |
+| `?pattern` | Search **ngược lên** trên |
+
+<!-- Bài tiếp theo: đọc hiểu SYNOPSIS trong man page -->
 
 ---
 
@@ -366,6 +401,9 @@ man echo    # display a line of text
 | `sort` | Sắp xếp các dòng (`-r`, `-u`) |
 | `rm` | Xóa file vĩnh viễn |
 | `man <command>` | Xem manual |
+| `Space` / `b` (trong man page) | Lật xuống / lên 1 trang |
+| `/pattern` (trong man page) | Tìm kiếm, `n` để đến kết quả tiếp theo |
+| `ncal -w` | Hiện số thứ tự tuần |
 | `Ctrl + C` | Hủy command đang chạy |
 | `Ctrl + L` | Clear màn hình |
 | `↑` / `↓` | Gọi lại command cũ |
