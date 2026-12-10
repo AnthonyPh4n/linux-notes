@@ -335,6 +335,68 @@ ncal -w     # hiện số thứ tự tuần trong năm bên dưới mỗi cột 
 <!-- Bài tiếp theo: đọc hiểu SYNOPSIS trong man page -->
 
 ---
+## 04. Đọc hiểu man page và SYNOPSIS
+
+**Cấu trúc chuẩn của một man page:**
+
+| Phần | Nội dung |
+| --- | --- |
+| **NAME** | Tên command + 1 câu mô tả (ví dụ `cal, ncal – displays a calendar...`) |
+| **SYNOPSIS** | **Syntax** của command: options nào, arguments nào, cái nào bắt buộc |
+| **DESCRIPTION** | Giải thích từng option |
+| Cuối trang | History, authors, bugs… (ít quan trọng) |
+
+> Những gì cần thường nằm ở **đầu trang** (NAME, SYNOPSIS, DESCRIPTION).
+
+**Quy ước đọc SYNOPSIS:**
+
+| Ký hiệu | Ý nghĩa | Ví dụ |
+| --- | --- | --- |
+| `[ ]` | **Optional**: không bắt buộc | `[-h]` |
+| Không có `[ ]` | **Bắt buộc** | `source` trong `cp` |
+| `...` | **Một hoặc nhiều** cái phía trước | `[STRING]...` |
+| `[-3hjy]` | Nhiều short options **gộp chung** cho gọn, dùng cái nào cũng được | `ncal -3`, `ncal -h` |
+| `[-A number]` | Option **cần giá trị** đi kèm, nên viết tách riêng | `ncal -A 2` |
+
+**Ví dụ 1: `ncal`**
+
+```txt
+ncal [-3hjJpwy] [-A number] [-B number] [-d yyyy-mm] [[month] year]
+```
+
+- Chỉ `ncal` là bắt buộc, còn lại đều optional.
+- `-A`, `-B` cần một **số**. `-d` cần ngày dạng `yyyy-mm`, dùng làm "ngày hiện tại".
+
+```bash
+ncal -d 1969-07    # lịch tháng 7/1969
+ncal 2003          # truyền thẳng năm, không cần option
+```
+
+**Ví dụ 2: `echo`**
+
+```txt
+echo [SHORT-OPTION]... [STRING]...
+```
+
+- Tất cả optional, nên chạy `echo` không có gì vẫn được (in ra dòng trống).
+- `...` nghĩa là được truyền **một hoặc nhiều** string: `echo Hello world you cutie pie` gồm 5 strings.
+
+**Ví dụ 3: `cp` (copy), command có argument bắt buộc**
+
+```txt
+cp [OPTION]... SOURCE DEST
+```
+
+- Options optional, nhưng **`SOURCE` và `DEST` bắt buộc**: phải biết copy **cái gì** và copy **tới đâu**.
+
+> **Main takeaway:** trong SYNOPSIS, `[ ]` là optional, không có ngoặc là bắt buộc, `...` là một hoặc nhiều. Gặp option lạ thì đọc SYNOPSIS trước, rồi `/` search option đó trong DESCRIPTION.
+
+💡 Video chưa nói:
+- `cp [OPTION]... SOURCE... DIRECTORY` (có trong `man cp`): copy **nhiều file** vào một thư mục.
+- `a|b` trong SYNOPSIS nghĩa là **chọn một trong hai**.
+- Chữ IN HOA như `SOURCE`, `FILE` là **chỗ thay bằng giá trị thật**, không gõ nguyên chữ đó.
+
+**Câu hỏi phỏng vấn có thể gặp:** đọc dòng `tar [-]A --catenate --concatenate | c --create ... [OPTIONS] [FILE...]` thì phần nào là bắt buộc?
 
 # Bảng thuật ngữ
 
