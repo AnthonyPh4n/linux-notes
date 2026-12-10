@@ -494,7 +494,89 @@ which mkdir   # /usr/bin/mkdir
 - **Liên quan DE:** `which python` / `which pip` giúp kiểm tra đang dùng Python của **virtualenv** hay của system. Đây là lỗi hay gặp khi chạy Airflow, dbt hoặc trong Docker (cài package xong vẫn `ModuleNotFoundError`).
 
 **Câu hỏi phỏng vấn có thể gặp:** tại sao `which cd` không trả về gì? `type` và `which` khác nhau thế nào? Khi gõ một command, shell tìm nó theo thứ tự nào (alias → function → builtin → `PATH`)?
+## 07. `help`: xem help của shell builtin
 
+**Công dụng:** shell builtin thường **không có man page**, nên dùng `help` thay cho `man`.
+
+**1. Builtin thường không có man page**
+
+```bash
+type cd       # cd is a shell builtin
+man cd        # No manual entry for cd
+help cd       # ✅ in ra cách dùng và các options của cd
+```
+
+**2. `help` khác `man` thế nào**
+
+| | `man` | `help` |
+| --- | --- | --- |
+| Dùng cho | Executable programs (và nhiều thứ khác) | **Shell builtins** |
+| Hiển thị | Mở trong `less` (scroll, `/search`, `q`) | **In thẳng ra terminal**, phải tự scroll lên |
+
+**3. Không phải quy tắc tuyệt đối**
+
+Có builtin **vẫn có man page** (ví dụ `pwd`, `echo`). Lý do là chúng vừa là builtin, vừa có bản executable trong `/usr/bin`. Những builtin này cũng có `help`.
+
+```bash
+type export   # export is a shell builtin
+man export    # No manual entry for export
+help export   # ✅
+```
+
+> **Main takeaway** (cho cả Section 4): muốn tìm hiểu một command thì chạy `man <command>` trước. Nếu không có thì chạy `help <command>`, rồi **đọc kỹ** phần SYNOPSIS và DESCRIPTION.
+
+💡 Video chưa nói:
+- Output của `help` dài thì pipe qua `less` để scroll và search như man: `help cd | less`.
+- `help` không kèm argument sẽ liệt kê **tất cả builtin** của Bash.
+- `help -d cd` chỉ in mô tả một dòng.
+- Tất cả builtin đều được mô tả trong `man bash` (rất dài). Bạn có thể `/` search tên builtin trong đó.
+- **Liên quan DE:** `export` dùng để set **environment variable**, ví dụ `export AIRFLOW_HOME=~/airflow` hoặc `export DBT_PROFILES_DIR=.`. Airflow, dbt, Docker và CI (GitHub Actions) đều đọc config và secret qua environment variable, nên nên đọc kỹ `help export`.
+
+**Câu hỏi phỏng vấn có thể gặp:** tại sao `man cd` báo "No manual entry"? `cd` có thể là một executable file được không? *(Không. Một chương trình riêng chạy trong process con, nên không đổi được thư mục hiện tại của shell cha. Vì vậy
+## 08. Exercise: Getting Help
+
+**Mục tiêu:** tự tìm hiểu command bằng `man` / `type`, **không Google**.
+
+**1. `whoami`: in username đang đăng nhập**
+
+```bash
+man whoami
+# NAME: whoami - print effective user ID
+# SYNOPSIS: whoami [OPTION]...   → chỉ có options optional, chạy trơn là được
+whoami        # anthony (username của bạn)
+```
+
+> Câu mô tả một dòng ở NAME đôi khi khó hiểu. Đọc tiếp phần **DESCRIPTION**: "print the user name associated with the current effective user ID".
+
+**2. `who`: ai đang đăng nhập vào hệ thống**
+
+```bash
+man who       # show who is logged on
+who           # liệt kê các user đang logged in
+who -b        # ✅ time of last system boot
+```
+
+- `whoami` chỉ in **user hiện tại**. `who` in **tất cả user đang logged in** và có nhiều option hơn.
+- `-a` (`--all`) tương đương `-b -d --login -p -r -t -T -u` gộp lại, nên in quá nhiều. Option cần tìm là **`-b`**.
+
+**3. `echo` và `date` thuộc loại command nào?**
+
+`man` không cho biết loại, nên dùng `type`:
+
+```bash
+type echo     # echo is a shell builtin
+type date     # date is hashed (/usr/bin/date)  → executable binary
+```
+
+> **Main takeaway:** quy trình tự học một command là: `man <cmd>` → đọc NAME, DESCRIPTION, SYNOPSIS → tìm option cần dùng → chạy thử. Muốn biết command là loại gì thì dùng `type`.
+
+💡 Video chưa nói:
+- **Trên WSL**, `who` và `who -b` có thể **không in gì**. Lý do là WSL không ghi login vào file `/var/run/utmp` như máy Linux thật. Muốn xem thời điểm boot thì dùng `uptime -s` (hoặc `uptime -p` để xem đã chạy được bao lâu).
+- `--help` và `--version` gần như command nào cũng có. `whoami --help` là cách xem nhanh mà không cần mở man page.
+- `date` hiện "hashed" chỉ khi bạn đã chạy nó trước đó trong phiên shell. Nếu chưa chạy, output sẽ là `date is /usr/bin/date`.
+- **Liên quan DE:** `whoami` hay được dùng trong **Docker container** và **Airflow worker** để kiểm tra process đang chạy bằng user nào (root hay `airflow`). Đây là nguyên nhân phổ biến của lỗi `Permission denied` khi ghi file hoặc mount volume.
+
+**Câu hỏi phỏng vấn có thể gặp:** `whoami` và `who` khác nhau thế nào? Tại sao container không nên chạy bằng root?
 # Bảng thuật ngữ
 
 ## Thuật ngữ
