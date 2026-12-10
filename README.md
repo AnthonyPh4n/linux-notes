@@ -397,6 +397,103 @@ cp [OPTION]... SOURCE DEST
 - Chữ IN HOA như `SOURCE`, `FILE` là **chỗ thay bằng giá trị thật**, không gõ nguyên chữ đó.
 
 **Câu hỏi phỏng vấn có thể gặp:** đọc dòng `tar [-]A --catenate --concatenate | c --create ... [OPTIONS] [FILE...]` thì phần nào là bắt buộc?
+## 05. Các section của man pages
+
+**Công dụng:** man pages không chỉ có user commands. Manual được chia thành nhiều **section**, và commands (section 1) chỉ là một phần.
+
+**Các section** (xem bằng `man man`, kéo xuống):
+
+| Section | Nội dung | Ví dụ |
+| --- | --- | --- |
+| **1** | **Executable programs / shell commands** (dùng nhiều nhất) | `date`, `cal`, `passwd` |
+| 2 | System calls (hàm do kernel cung cấp) | `open`, `read` |
+| 3 | Library calls (hàm thư viện C) | `printf` |
+| 4 | Special files (thường nằm trong `/dev`) | `null` |
+| **5** | **File formats và conventions** | `/etc/passwd`, `crontab` |
+| 6 | Games | |
+| 7 | Miscellaneous (conventions, overview) | `man(7)` |
+| 8 | System administration commands (thường cần root) | `useradd` |
+| 9 | Kernel routines (non-standard) | |
+
+> Video nói có 8 section, nhưng `man man` trên Ubuntu liệt kê **9**. Section 9 là non-standard nên thường không được tính.
+
+**1. Search man pages bằng keyword: `man -k`**
+
+```bash
+man -k dog          # tìm keyword trong tên và short description của mọi page
+man -k passwd       # trả về nhiều kết quả, mỗi kết quả kèm số section
+```
+
+Kết quả có dạng `passwd (1)`, `passwd (5)`: số trong ngoặc là **section**.
+
+**2. Một tên có thể nằm ở nhiều section**
+
+Muốn xem đúng section nào thì truyền số section vào **trước** tên page:
+
+```bash
+man passwd       # mặc định: section 1, tức command đổi password
+man 1 passwd     # giống lệnh trên
+man 5 passwd     # file /etc/passwd: format của file chứa user account info
+
+man 1 printf     # command printf trong shell
+man 3 printf     # hàm printf() của C
+```
+
+> Nếu không ghi số, `man` mở section **xuất hiện đầu tiên** (thường là section 1).
+
+> **Main takeaway:** gần như lúc nào cũng dùng section 1. Nhớ cú pháp `man <số> <tên>` cho các trường hợp trùng tên, và `man -k` khi không nhớ tên command.
+
+💡 Video chưa nói:
+- `man -k` tương đương với command `apropos`.
+- `man -f passwd` (tương đương `whatis passwd`) cho biết **tên đó có trong những section nào**, kèm mô tả một dòng.
+- Trong tài liệu, cách viết `passwd(5)` hay `printf(3)` nghĩa là "page `passwd` ở section 5".
+- Video dùng Ctrl+D để thoát `passwd`. Cách quen thuộc hơn để dừng một command đang chạy là **Ctrl+C**. Ctrl+D gửi EOF (hết input), nên chỉ thoát được khi chương trình đang chờ input.
+- **Liên quan DE:** `man 5 crontab` giải thích format lịch `* * * * *`, cũng là cú pháp `schedule` trong Airflow.
+
+**Câu hỏi phỏng vấn có thể gặp:** `man passwd` và `man 5 passwd` khác nhau thế nào? Làm sao tìm một command khi chỉ nhớ nó dùng để làm gì?
+## 06. `type` và `which`
+
+**Công dụng:** biết một command **thuộc loại nào** và **nằm ở đâu**. Điều này quan trọng vì không phải command nào cũng có man page (bài sau).
+
+**4 loại command:**
+
+| Loại | Là gì | Ví dụ |
+| --- | --- | --- |
+| **Executable program** | File binary đã compile, thường nằm trong folder có chữ `bin` (`/usr/bin`, `/bin`) | `clear`, `mkdir` |
+| **Shell builtin** | Có sẵn **bên trong shell** (Bash), không phải file riêng | `cd`, `echo`, `type` |
+| **Shell function** | Hàm viết bằng shell script, được load vào shell | |
+| **Alias** | Tên tắt do mình đặt cho một command khác | `alias cow='echo moo silly'` |
+
+**1. `type`: command này thuộc loại gì?**
+
+```bash
+type clear    # clear is hashed (/usr/bin/clear)  → executable
+type mkdir    # mkdir is /usr/bin/mkdir           → executable
+type cd       # cd is a shell builtin             → builtin
+type cow      # cow is aliased to `echo moo silly` → alias
+```
+
+> "hashed" nghĩa là Bash đã **cache đường dẫn** của command để lần sau khỏi tìm lại. Không cần quan tâm.
+
+**2. `which`: file của command nằm ở đâu?**
+
+```bash
+which clear   # /usr/bin/clear
+which mkdir   # /usr/bin/mkdir
+```
+
+`which` chỉ tìm **executable file** trong `PATH`. Builtin và alias không phải file, nên `which cd` không trả về gì.
+
+> **Main takeaway:** `type` cho biết **loại** command (executable / builtin / function / alias). `which` cho biết **đường dẫn file** của executable.
+
+💡 Video chưa nói:
+- `type -a <command>` liệt kê **tất cả** định nghĩa của tên đó (ví dụ `echo` vừa là builtin vừa có file `/usr/bin/echo`). Builtin được ưu tiên chạy trước.
+- Builtin **không có man page riêng**. Dùng `help cd` để xem (đây là nội dung bài sau).
+- Trong script, `command -v <tên>` được dùng thay `which`, vì nó là builtin, chạy được trên mọi shell POSIX.
+- Video nói `mkdir` là "executable script". Thực ra nó là **compiled binary**, không phải script.
+- **Liên quan DE:** `which python` / `which pip` giúp kiểm tra đang dùng Python của **virtualenv** hay của system. Đây là lỗi hay gặp khi chạy Airflow, dbt hoặc trong Docker (cài package xong vẫn `ModuleNotFoundError`).
+
+**Câu hỏi phỏng vấn có thể gặp:** tại sao `which cd` không trả về gì? `type` và `which` khác nhau thế nào? Khi gõ một command, shell tìm nó theo thứ tự nào (alias → function → builtin → `PATH`)?
 
 # Bảng thuật ngữ
 
