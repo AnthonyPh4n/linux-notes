@@ -1,0 +1,372 @@
+# Linux Command Line Bootcamp (Colt Steele) — Ghi chú
+
+> Môi trường thực hành: Ubuntu trên **WSL2** (Windows). Thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
+
+## Mục lục
+
+- [Section 1: Giới thiệu khóa học](#section-1-giới-thiệu-khóa-học)
+- [Section 2: Operating systems & terminology](#section-2-operating-systems--terminology)
+- [Section 3: Command structure basics](#section-3-command-structure-basics)
+- [Section 4: Getting help](#section-4-getting-help)
+- [Bảng thuật ngữ](#bảng-thuật-ngữ)
+
+---
+
+# Section 1: Giới thiệu khóa học
+
+## 01. Intro
+
+- **Instructor:** Colt Steele, dạy hơn 1 triệu học viên trên Udemy và YouTube.
+- Command line thường bị coi là "đáng sợ" nên nhiều người né, nhưng **học càng sớm càng tốt**.
+- Mục tiêu: trở thành **command line power user**, kiểm soát hoàn toàn máy tính.
+- Thông điệp chính: nhớ chi tiết từng command là quan trọng, nhưng quan trọng hơn là **big picture**:
+  1. Có nhiều commands trong "toolbox".
+  2. **Tự học được commands mới**.
+  3. **Kết hợp (string together) nhiều commands nhỏ** để làm việc lớn hơn.
+
+## 02. Why learn the command line?
+
+| Lý do | Ý chính |
+| --- | --- |
+| **Control** | Nhiều việc **chỉ làm được bằng CLI**: start servers, quản lý/kill processes, hidden files, databases, permissions |
+| **Nhanh hơn** | Learning curve lúc đầu dốc, nhưng gõ phím nhanh hơn click; một dòng lệnh thay nhiều lần click |
+| **Automation** | Làm việc lặp lại bằng một dòng lệnh, hoặc **schedule** cho tự chạy |
+| **Universality** | Cùng command chạy trên Ubuntu, Mac. Windows cần **WSL** |
+| **Cần để đi làm** | Data, DevOps, ML, Sysadmin, cloud… nhiều tools **chỉ có CLI** |
+| **High-paying jobs** | Mức phổ thông biết ~50% commands; mức lương cao cần **expert** |
+
+```bash
+# Tạo 365 folders (brace expansion)
+mkdir day{1..365}
+
+# Liệt kê 10 open files lớn nhất: chain commands bằng pipe |
+lsof | sort -k7 -n -r | head -10
+```
+
+## 03. Course structure
+
+- Video đầu mỗi section là **"What Actually Matters"**: chia nội dung thành **Critical / Useful / Nice to have**, tải **slides PDF** ở Resources.
+- Video cuối section là **Exercise**: intro → solution. Instructions và starter files ở Resources.
+
+```txt
+Section X
+├── Lecture 1: "What Actually Matters"  → tải slides (PDF)
+├── ... các lectures nội dung ...
+└── Lecture cuối: Exercise              → instructions + starter files
+```
+
+## 04. Lời khuyên: Don't memorize. Just practice.
+
+- Đừng học thuộc commands. **Practice** nhiều thì command hay dùng sẽ tự nhớ.
+- Tập trung vào việc **tra cứu được khi cần**: cheat sheet, sticky note, `man`.
+- Sau vài tuần mà vẫn không nhớ một command thì nhiều khả năng bạn không dùng nó thường xuyên, nên cũng không cần nhớ.
+
+---
+
+# Section 2: Operating systems & terminology
+
+## 01. The world of operating systems
+
+| Family | Nguồn gốc | Ví dụ |
+| --- | --- | --- |
+| **Windows family** | **Windows NT** | Windows 7/8/10, Windows Server, Xbox 360 |
+| **Unix family** | **AT&T Unix** | macOS, iOS, Android, mọi Linux distro (Ubuntu, Fedora…) |
+
+- Unix family có **common lineage**, nên phần lớn commands trong khóa **chạy trên mọi Unix descendant**.
+- Ví dụ: `date` có từ *Version 1 AT&T UNIX* mà vẫn chạy được trên Ubuntu và Mac.
+
+## 02. What is Unix?
+
+- **Unix** ra đời ở **Bell Labs** (bắt đầu khoảng 1969, Version 1 năm 1971). Để lại **multi-user OS**, **hierarchical file system** và nhiều commands.
+- **Unix philosophy:** chương trình nhỏ, **modular**, mỗi cái làm tốt một việc, rồi **chain together** như Lego.
+
+|  | True Unix | Unix-like |
+| --- | --- | --- |
+| Định nghĩa | Được **The Open Group** certify theo **Single UNIX Specification** | Giống Unix nhưng chưa certify |
+| Dùng tên "Unix"? | ✅ | ❌ |
+| Ví dụ | macOS | Linux |
+
+> Với người dùng, true Unix hay Unix-like **không khác biệt đáng kể**.
+
+## 03. The original Unix manual (1971)
+
+- `cat` (= **concatenate**) có từ 1971 và gần như không đổi.
+- `find` từ chỗ manual chỉ có 1 câu đã trở thành command rất phức tạp (khóa học dành 6–7 videos).
+- Một số commands đã biến mất (`hup`, paper tapes). Commands **không phải "set in stone"**.
+
+## 04. Where Linux enters the picture
+
+- **Free Software Movement** (thập niên 1980, **Richard Stallman**): "free" là **tự do** (run, copy, distribute, study, change, improve), không phải miễn phí.
+- **GNU Project**: xây OS kiểu Unix toàn free software, nhưng **thiếu kernel**.
+- **Linus Torvalds** viết **Linux kernel** (1991), kết hợp với GNU tools thành OS hoàn chỉnh (**GNU/Linux**).
+
+```txt
+┌──────────────────────────┐
+│  Applications (software) │
+├──────────────────────────┤
+│         KERNEL           │  ← trung gian giữa software và hardware
+├──────────────────────────┤
+│  Hardware: CPU, Memory   │
+└──────────────────────────┘
+```
+
+- ⚠️ **Kernel ≠ OS** (như engine ≠ cả chiếc ô tô).
+- **Distro** = Linux kernel + GNU tools + package manager (`apt`) + desktop environment. Ví dụ Ubuntu, Fedora.
+
+## 05. Shell, Terminal và Bash
+
+```txt
+Bạn gõ → [Terminal] → (Enter) → [Shell: Bash] → [OS] → output in ra terminal
+```
+
+|  | Terminal | Shell |
+| --- | --- | --- |
+| Là gì | App/cửa sổ để gõ và hiển thị | Program diễn giải command và giao cho OS |
+| Ví dụ | Windows Terminal, GNOME Terminal | **Bash**, zsh, fish, PowerShell |
+
+- **Shell** bọc quanh kernel như **vỏ ốc**. **Terminal** ngày xưa là thiết bị vật lý.
+- **Bash** = **B**ourne **A**gain **SH**ell, kế thừa `sh` của Stephen Bourne, là default trên Linux. Mac từ 2019 dùng **zsh**.
+- Kiểm tra shell đang dùng: `echo $SHELL`.
+
+---
+
+# Section 3: Command structure basics
+
+## 01. What Actually Matters
+
+- **Không quan trọng:** bản thân `date` và `cal`/`ncal`. Chúng chỉ là "vehicle" để dạy.
+- **Quan trọng:** **command structure**, gồm **arguments**, **options** và **syntax**.
+
+## 02. The prompt
+
+```txt
+colt@ubuntu:~$ █
+username@hostname:thư-mục-hiện-tại$
+```
+
+- Prompt nghĩa là shell **"ready to accept input"**. `~` là home directory, `$` là user thường, `#` là root.
+- Gõ sai sẽ báo `command not found`.
+- **Không thấy prompt thì đừng gõ command:**
+  - Prompt `>` (**continuation prompt**): command chưa xong, ví dụ thiếu dấu `"` đóng. Thoát bằng `Ctrl + C`.
+  - Command đang chạy lâu: chờ prompt hiện lại.
+
+```bash
+clear    # xóa màn hình
+```
+
+## 03. `date`, `cal`/`ncal` và case sensitivity
+
+```bash
+date     # Wed Apr 14 11:27:48 AM PDT 2021
+cal      # lịch ngang
+ncal     # lịch dọc (new calendar)
+```
+
+- Commands **case sensitive**: `date` ✅ `Date` ❌.
+- **Space** tách command với argument: `dateabc` báo `command not found`, còn `date abc` báo `invalid date`.
+- **WSL2:** nếu thiếu `cal`/`ncal` thì chạy `sudo apt install ncal`. Đổi time zone: `sudo timedatectl set-timezone Asia/Ho_Chi_Minh`.
+
+```bash
+# Dùng date để đặt tên file theo thời gian (hay dùng trong DE)
+pg_dump mydb > backup_$(date +%Y-%m-%d).sql
+```
+
+## 04. Arrow keys
+
+| Phím | Tác dụng |
+| --- | --- |
+| `←` / `→` | Di chuyển cursor để sửa command |
+| `↑` / `↓` | Duyệt **command history**. Command trùng liên tiếp chỉ lưu 1 lần |
+| `Ctrl + R` | Tìm trong history |
+| `Ctrl + A` / `Ctrl + E` | Về đầu / cuối dòng |
+| `!!` | Chạy lại command trước (`sudo !!`) |
+
+## 05. Arguments
+
+```txt
+command   [options]   [arguments]
+```
+
+- **Arguments** (parameters, operands) là giá trị command xử lý, cách nhau bằng space.
+- **Thứ tự quan trọng:** `cal 7 1969` ✅, `cal 1999 april` ❌ (*"april" is not a valid year*).
+- Argument phổ biến nhất là **file name**.
+
+```bash
+echo Hello            # Hello
+cal 2021              # lịch cả năm
+ncal july 1969        # 2 arguments
+sort colors.txt       # sắp xếp các dòng trong file
+rm colors.txt         # XÓA VĨNH VIỄN file, không vào Trash
+```
+
+| Loại | Ví dụ |
+| --- | --- |
+| Không dùng argument | `clear` |
+| Có hay không đều được | `echo`, `cal` |
+| Bắt buộc | `rm` (thiếu sẽ báo `missing operand`) |
+
+💡 `sort` không có file sẽ đứng chờ input từ bàn phím (**standard input**). Nhấn `Ctrl + D` để kết thúc, hoặc `Ctrl + C` để hủy.
+
+## 06. Options
+
+- **Options** bắt đầu bằng `-`, dùng để **thay đổi hành vi** của command. Options cũng **case sensitive** (`-m` ≠ `-M`).
+
+| Command | Ý nghĩa |
+| --- | --- |
+| `ncal -h` | Tắt highlight ngày hôm nay |
+| `ncal -j` | Julian days (đánh số ngày từ 1/1) |
+| `ncal -M` | Tuần bắt đầu từ thứ Hai |
+| `ncal -3` | Tháng trước, tháng này và tháng sau |
+| `sort -r` | Sắp xếp ngược (Z → A) |
+
+- Dùng được nhiều options cùng lúc: `ncal -3 -h`.
+
+## 07. Long-form options
+
+|  | Short option | Long option |
+| --- | --- | --- |
+| Dạng | `-` + 1 ký tự | `--` + từ |
+| Gộp được không? | ✅ `sort -ru` | ❌ `sort --reverse --unique` |
+| Phổ biến | Hầu hết | Chỉ một số |
+
+```bash
+date -u              # giờ UTC
+date --universal     # y hệt -u
+date -universal      # ❌ invalid option -- 'n' (1 dash bị hiểu là -u -n -i ...)
+sort -u colors.txt   # unique
+```
+
+- Long options **self-explanatory**, nên dùng trong **scripts** để người khác dễ đọc.
+
+## 08. Options with values
+
+```bash
+ncal -A 2              # thêm 2 tháng sau (After)
+ncal -A2               # không space cũng được
+ncal -B1 -A1           # = ncal -3
+ncal -M -A1 -B1 july 1969
+ncal -B1M              # ❌ option nhận giá trị thì đừng gộp chung
+```
+
+**Tổng kết command structure:**
+
+```txt
+command   -short   --long   -o value   argument1   argument2
+  ncal      -M                -B1        july        1969
+```
+
+| Quy tắc | Ví dụ |
+| --- | --- |
+| Short option: 1 dash, gộp được | `sort -ru` |
+| Long option: 2 dashes, không gộp được | `sort --reverse --unique` |
+| Option có giá trị: có hoặc không space, tách riêng | `ncal -A 2` |
+| Case sensitive | `-m` ≠ `-M` |
+| Options đặt trước arguments | `ncal -M july 1969` |
+
+---
+
+# Section 4: Getting help
+
+## 01. What Actually Matters
+
+| Mức | Nội dung |
+| --- | --- |
+| **Critical** | Command **`man`**, hiểu **man pages** và **navigate** trong man page |
+| **Useful** | `type`, `which`, `help` |
+| **Least important** | 7 manual page sections (không cần nhớ) |
+
+## 02. Giới thiệu man pages
+
+**Công dụng:** mở **man page** (manual page), tức documentation **built-in** của command, ngay trong terminal.
+
+```bash
+man ncal    # displays a calendar and the date of Easter
+man date    # print or set the system date and time
+man echo    # display a line of text
+```
+
+- Thấy `ncal -w` mà không biết `-w` làm gì thì đừng đoán, hãy đọc `man ncal`.
+- Khi đang xem man page, **prompt biến mất**. Nhấn **`q`** để thoát.
+
+| Phím | Tác dụng |
+| --- | --- |
+| `q` | Thoát |
+| `h` | Xem danh sách phím tắt |
+| `↑` / `↓` | Cuộn |
+
+- **WSL2:** nếu `man ls` báo *"This system has been minimized..."* thì chạy `sudo unminimize`.
+- Cách tra nhanh hơn: `ls --help`, in thẳng ra terminal và không cần nhấn `q`.
+
+<!-- Bài tiếp theo: navigate trong man page -->
+
+---
+
+# Bảng thuật ngữ
+
+## Thuật ngữ
+
+| Thuật ngữ | Giải thích | Ví dụ |
+| --- | --- | --- |
+| **Command line / CLI** | Cách điều khiển máy bằng gõ lệnh văn bản |  |
+| **GUI** | Giao diện đồ họa (click chuột, cửa sổ), ngược lại với CLI |  |
+| **Terminal** | App/cửa sổ để gõ command và xem output | Windows Terminal |
+| **Shell** | Program chạy trong terminal: đọc command, diễn giải rồi giao cho OS thực thi | Bash, zsh |
+| **Bash** | Bourne Again SHell, shell mặc định trên Linux | `echo $SHELL` |
+| **Prompt** | Dòng báo shell sẵn sàng nhận input | `an@PC:~$` |
+| **Continuation prompt** | Prompt `>` khi command chưa gõ xong (ví dụ thiếu `"` đóng) | Thoát bằng `Ctrl + C` |
+| **Username** | Tài khoản đang đăng nhập, phần trước `@` trong prompt | `an` |
+| **Hostname** | Tên máy, phần sau `@` trong prompt | `PC` |
+| **Root** | User có toàn quyền, prompt kết thúc bằng `#` |  |
+| **Command** | Tên chương trình muốn chạy | `date` |
+| **Input** | Những gì bạn gõ vào terminal |  |
+| **Output** | Kết quả command in ra | `Thu Nov 26 ...` |
+| **Argument / Parameter** | Giá trị truyền vào command, cách nhau bằng space | `cal 12 2026` |
+| **Option / Flag** | Tùy chọn thay đổi cách command chạy, bắt đầu bằng `-` hoặc `--` | `ls -l` |
+| **Syntax** | Quy tắc viết command | `command -options arguments` |
+| **Case sensitive** | Phân biệt chữ hoa/thường | `date` ✅ `Date` ❌ |
+| **command not found** | Lỗi khi shell không tìm thấy command khớp | Gõ sai tên |
+| **Manual / man page** | Tài liệu hướng dẫn tích hợp của command | `man date` |
+| **Script** | File chứa nhiều commands chạy tự động | `backup.sh` |
+| **Process** | Chương trình đang chạy |  |
+| **Chain commands** | Nối nhiều commands để làm việc lớn hơn | dùng `\|` |
+| **Kernel** | Lõi OS, trung gian giữa software và hardware | Linux kernel |
+| **Distro** | Linux kernel + GNU tools + package manager | Ubuntu, Fedora |
+| **Directory** | Thư mục (folder) |  |
+| **Path** | Đường dẫn tới file/folder | `/home/an/data.csv` |
+| **Home directory** | Thư mục riêng của user | `~` |
+| **Hidden file** | File có tên bắt đầu bằng `.` | `.bashrc` |
+| **Permissions** | Quyền read / write / execute | `chmod` |
+
+## Ký hiệu
+
+| Ký hiệu | Ý nghĩa |
+| --- | --- |
+| `~` | Home directory |
+| `/` | Thư mục gốc (root), và dấu phân cách trong path |
+| `.` | Thư mục hiện tại |
+| `..` | Thư mục cha |
+| `$` | Cuối prompt của user thường; cũng dùng để gọi biến (`$SHELL`) |
+| `#` | Cuối prompt của root; dấu comment trong script |
+| `\|` | Pipe: output của command trước thành input của command sau |
+| `>` | Ghi output vào file (ghi đè) |
+| `>>` | Ghi nối vào cuối file |
+| `*` | Wildcard: khớp mọi ký tự (`*.csv`) |
+| `" "` | Gom nhiều từ thành một argument |
+| `-` / `--` | Option ngắn / option dài |
+
+## Commands và phím tắt đã học
+
+| Command / phím tắt | Tác dụng |
+| --- | --- |
+| `clear` | Xóa màn hình |
+| `date` | Ngày giờ hiện tại (`-u` / `--universal`: giờ UTC) |
+| `cal` | Lịch tháng (ngang) |
+| `ncal` | Lịch tháng (dọc). Options: `-h -j -M -3 -A -B` |
+| `echo` | In lại text |
+| `sort` | Sắp xếp các dòng (`-r`, `-u`) |
+| `rm` | Xóa file vĩnh viễn |
+| `man <command>` | Xem manual |
+| `Ctrl + C` | Hủy command đang chạy |
+| `Ctrl + L` | Clear màn hình |
+| `↑` / `↓` | Gọi lại command cũ |
+| `Tab` | Tự hoàn thành tên command / file |
